@@ -23,8 +23,8 @@ The backend I start every service from, with passkeys, role-based access, and ba
 </p>
 
 <p>
-<a href="https://github.com/AadeshGurav/Senderrr"><picture><source media="(max-width: 600px)" srcset="art/senderrr.svg" width="100%"><img src="art/senderrr.svg" align="left" width="190" alt="Senderrr: one message going out to 150 groups"></picture></a>
-<b><a href="https://github.com/AadeshGurav/Senderrr">Senderrr</a></b><br>
+<a href="https://aadeshgurav.online/projects/whatsapp-broadcast-automation/"><picture><source media="(max-width: 600px)" srcset="art/senderrr.svg" width="100%"><img src="art/senderrr.svg" align="left" width="190" alt="Senderrr: one message going out to 150 groups"></picture></a>
+<b><a href="https://aadeshgurav.online/projects/whatsapp-broadcast-automation/">Senderrr</a></b><br>
 WhatsApp broadcasting for a client that publishes news and ads to 150 groups. It cut the operators from 6 to 1, with zero account suspensions.<br clear="left">
 </p>
 
