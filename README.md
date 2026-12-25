@@ -9,7 +9,7 @@ Open to full-time roles: remote worldwide, hybrid, or on-site.
 - [Auto-Ballooning](https://aadeshgurav.online/projects/auto-ballooning/): vision-LLM inspection of engineering drawings (case study)
 - [FastAPI Foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate): FastAPI starter with RBAC, passkeys, swappable storage, and 300+ tests
 - [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcaster for 150 groups that cut operators from 6 to 1
-- [polystore](https://github.com/AadeshGurav/polystore): Frappe adapter that routes data across MariaDB, MongoDB, and Neo4j
+- [tiffin](https://github.com/AadeshGurav/tiffin): offline-first QR meal coupons for a school canteen, built with Flutter and Firebase
 - [NebulaDB](https://github.com/AadeshGurav/NebulaDB): experimental document database in Rust
 
 **Find me**
