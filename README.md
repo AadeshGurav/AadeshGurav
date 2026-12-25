@@ -1,4 +1,4 @@
-<a href="https://aadeshgurav.online"><picture><source media="(max-width: 600px)" srcset="art/hero-phone.svg"><img src="art/hero.svg" width="100%" alt="I engineer AI systems that work in the real world. Five projects drawn as one exploded assembly: 1, Auto-Ballooning; 2, FastAPI Foundation; 3, Senderrr; 4, tiffin; 5, NebulaDB."></picture></a>
+<a href="https://aadeshgurav.online"><picture><source media="(max-width: 600px)" srcset="art/banner-phone.svg"><img src="art/banner.svg" width="100%" alt="I engineer AI systems that work in the real world. The picture shows one at work. Auto-Ballooning finds six dimensions on an engineering drawing and numbers them, the same six numbers fill an inspection list, and a person ticks each one and signs the list."></picture></a>
 
 # Aadesh Gurav
 
@@ -10,34 +10,32 @@ I'm an Applied AI Engineer from Ratnagiri, India. I build LLM, multimodal, and R
 
 ## Selected work
 
-The numbers match the drawing.
-
 <p>
-<a href="https://aadeshgurav.online/projects/auto-ballooning/"><picture><source media="(max-width: 600px)" srcset="art/part-1.svg" width="100%"><img src="art/part-1.svg" align="left" width="190" alt="1, Auto-Ballooning"></picture></a>
+<a href="https://aadeshgurav.online/projects/auto-ballooning/"><picture><source media="(max-width: 600px)" srcset="art/auto-ballooning.svg" width="100%"><img src="art/auto-ballooning.svg" align="left" width="190" alt="Auto-Ballooning: a flange drawing with numbered balloons"></picture></a>
 <b><a href="https://aadeshgurav.online/projects/auto-ballooning/">Auto-Ballooning</a></b><br>
-Vision models find the dimensions on an engineering drawing and number them for inspection, and a person approves the result. An early test on 4 customer drawings measured 0.96 precision and 0.88 recall.<br clear="left">
+The system in the picture above: vision models find the dimensions on an engineering drawing and number them for inspection, and a person approves the result. An early test on 4 customer drawings measured 0.96 precision and 0.88 recall.<br clear="left">
 </p>
 
 <p>
-<a href="https://github.com/AadeshGurav/Fast-API-Boiler-Plate"><picture><source media="(max-width: 600px)" srcset="art/part-2.svg" width="100%"><img src="art/part-2.svg" align="left" width="190" alt="2, FastAPI Foundation"></picture></a>
+<a href="https://github.com/AadeshGurav/Fast-API-Boiler-Plate"><picture><source media="(max-width: 600px)" srcset="art/fastapi-foundation.svg" width="100%"><img src="art/fastapi-foundation.svg" align="left" width="190" alt="FastAPI Foundation: switches for MongoDB or PostgreSQL, Redis or memory, disk or S3"></picture></a>
 <b><a href="https://github.com/AadeshGurav/Fast-API-Boiler-Plate">FastAPI Foundation</a></b><br>
-The backend I start every service from: passkeys, role-based access, background jobs, and storage that swaps between MongoDB, PostgreSQL, Redis, and S3. More than 300 tests run in about 15 seconds.<br clear="left">
+The backend I start every service from, with passkeys, role-based access, and background jobs. Storage switches by configuration: MongoDB or PostgreSQL, Redis or memory, local disk or S3. More than 300 tests run in about 15 seconds.<br clear="left">
 </p>
 
 <p>
-<a href="https://github.com/AadeshGurav/Senderrr"><picture><source media="(max-width: 600px)" srcset="art/part-3.svg" width="100%"><img src="art/part-3.svg" align="left" width="190" alt="3, Senderrr"></picture></a>
+<a href="https://github.com/AadeshGurav/Senderrr"><picture><source media="(max-width: 600px)" srcset="art/senderrr.svg" width="100%"><img src="art/senderrr.svg" align="left" width="190" alt="Senderrr: one message going out to 150 groups"></picture></a>
 <b><a href="https://github.com/AadeshGurav/Senderrr">Senderrr</a></b><br>
-WhatsApp broadcasting for a client that publishes news and ads to 150 groups, one for each hole in the plate. It cut the operators from 6 to 1, with zero account suspensions.<br clear="left">
+WhatsApp broadcasting for a client that publishes news and ads to 150 groups. It cut the operators from 6 to 1, with zero account suspensions.<br clear="left">
 </p>
 
 <p>
-<a href="https://github.com/AadeshGurav/tiffin"><picture><source media="(max-width: 600px)" srcset="art/part-4.svg" width="100%"><img src="art/part-4.svg" align="left" width="190" alt="4, tiffin"></picture></a>
+<a href="https://github.com/AadeshGurav/tiffin"><picture><source media="(max-width: 600px)" srcset="art/tiffin.svg" width="100%"><img src="art/tiffin.svg" align="left" width="190" alt="tiffin: a phone accepting a QR code with no network"></picture></a>
 <b><a href="https://github.com/AadeshGurav/tiffin">tiffin</a></b><br>
 Meal coupons for a school canteen that ran on a paper register. Phones scan QR codes offline and sync when the network returns, in English, Hindi, and Marathi. Built with Flutter and Firebase for a single-campus pilot.<br clear="left">
 </p>
 
 <p>
-<a href="https://github.com/AadeshGurav/NebulaDB"><picture><source media="(max-width: 600px)" srcset="art/part-5.svg" width="100%"><img src="art/part-5.svg" align="left" width="190" alt="5, NebulaDB"></picture></a>
+<a href="https://github.com/AadeshGurav/NebulaDB"><picture><source media="(max-width: 600px)" srcset="art/nebuladb.svg" width="100%"><img src="art/nebuladb.svg" align="left" width="190" alt="NebulaDB: a document going into a log, then into blocks"></picture></a>
 <b><a href="https://github.com/AadeshGurav/NebulaDB">NebulaDB</a></b><br>
 An experimental document database in Rust, started to learn what happens under the ones I use every day: a write-ahead log, compressed block storage, and CLI, HTTP, and gRPC front ends.<br clear="left">
 </p>

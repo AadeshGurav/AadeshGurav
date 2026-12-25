@@ -1,4 +1,6 @@
-// Draws every picture in this folder: five projects as one exploded assembly, numbered like the list in the README.
+// Draws every picture in this folder.
+// The banner shows one AI system at work: it numbers the dimensions on an engineering drawing, the same numbers fill an
+// inspection list, and a person ticks and signs it. Orange is what the AI did; the handwriting is what the person did.
 // usage: node art/draw.mjs <path to the aadesh-gurav site repo> art
 // The site repo supplies the fonts and the font reader (run npm install there first).
 import fs from "node:fs";
@@ -37,157 +39,155 @@ function text(f, str, size, x, y, { track = 0, anchor = 0 } = {}) {
   return d;
 }
 
-// ---- a drawing board: x runs along the shared axis (away from you), a and b lie on the face you see
-function board({ U, A, B, O }) {
-  const P = (x, a, b) => [O[0] + x * U[0] + a * A[0] + b * B[0], O[1] + x * U[1] + a * A[1] + b * B[1]];
-  const p = A[0] ** 2 + B[0] ** 2, q = A[0] * A[1] + B[0] * B[1], s = A[1] ** 2 + B[1] ** 2, mid = (p + s) / 2, dif = Math.hypot((p - s) / 2, q);
-  const r1 = Math.sqrt(mid + dif), r2 = Math.sqrt(mid - dif), tilt = n((Math.atan2(2 * q, p - s) / 2) * (180 / Math.PI));
-  const turn = A[0] * B[1] - A[1] * B[0] > 0 ? 1 : 0;
-  const cross = (v, w) => v[0] * w[1] - v[1] * w[0];
-  const arc = (r, big, sweep, to) => `A${n(r * r1)} ${n(r * r2)} ${tilt} ${big} ${sweep} ${xy(to)}`;
-  const circle = (x, a, b, r) => `M${xy(P(x, a + r, b))}${arc(r, 1, 1, P(x, a - r, b))}${arc(r, 1, 1, P(x, a + r, b))}Z`;
-  const line = (...pts) => "M" + pts.map((t) => xy(P(...t))).join("L");
-  const poly = (x, pts) => line(...pts.map(([a, b]) => [x, a, b])) + "Z";
-  const rect = (x, a, b, w, h) => poly(x, [[a, b], [a + w, b], [a + w, b + h], [a, b + h]]);
-  const round = (x, w, h, r) => {
-    const c = [[w - r, -h, w, -h + r], [w, h - r, w - r, h], [-w + r, h, -w, h - r], [-w, -h + r, -w + r, -h]];
-    return "M" + c.map(([a, b, a2, b2], i) => (i ? "L" : "") + xy(P(x, a, b)) + arc(r, 0, turn, P(x, a2, b2))).join("") + "Z";
-  };
-  // outline of a cylinder: two half ellipses joined by the lines that touch both
-  const t0 = Math.atan2(cross(B, U), cross(A, U));
-  const back = (() => { const t = t0 + Math.PI / 2, v = [A[0] * Math.cos(t) + B[0] * Math.sin(t), A[1] * Math.cos(t) + B[1] * Math.sin(t)]; return v[0] * U[0] + v[1] * U[1] > 0; })();
-  const rod = (x, t, r, a = 0, b = 0) => {
-    const e = (d, th) => P(x + d, a + r * Math.cos(th), b + r * Math.sin(th)), s = back ? turn : 1 - turn;
-    return `M${xy(e(0, t0))}L${xy(e(t, t0))}${arc(r, 0, s, e(t, t0 + Math.PI))}L${xy(e(0, t0 + Math.PI))}${arc(r, 0, s, e(0, t0))}Z`;
-  };
-  // the half of a rim that shows on the side wall
-  const rim = (x, r) => { const e = (th) => P(x, r * Math.cos(th), r * Math.sin(th)); return `M${xy(e(t0))}${arc(r, 0, back ? turn : 1 - turn, e(t0 + Math.PI))}`; };
-  // outline of a block, as the hull of its two faces
-  const hull = (x, t, w, h, r) => {
-    const pts = [];
-    for (const [sa, sb, q0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= 8; i++) { const th = ((q0 + i / 8) * Math.PI) / 2; for (const d of [0, t]) pts.push(P(x + d, sa * (w - r) + r * Math.cos(th), sb * (h - r) + r * Math.sin(th))); }
-    pts.sort((u, v) => u[0] - v[0] || u[1] - v[1]);
-    const half = (l) => l.reduce((o, v) => { while (o.length > 1 && cross([o.at(-1)[0] - o.at(-2)[0], o.at(-1)[1] - o.at(-2)[1]], [v[0] - o.at(-1)[0], v[1] - o.at(-1)[1]]) <= 0) o.pop(); o.push(v); return o; }, []);
-    return "M" + [...half(pts).slice(0, -1), ...half([...pts].reverse()).slice(0, -1)].map(xy).join("L") + "Z";
-  };
-  return { P, circle, line, poly, rect, round, rod, rim, hull };
+// ---- shapes
+const P = (cls, d, more = "") => `<path class="${cls}" d="${d}"${more}/>`;
+const line = (...pts) => "M" + pts.map(xy).join("L");
+const circle = (x, y, r) => `M${xy([x + r, y])}a${n(r)} ${n(r)} 0 1 1 ${n(-2 * r)} 0a${n(r)} ${n(r)} 0 1 1 ${n(2 * r)} 0Z`;
+const rect = (x, y, w, h, r = 0) => `M${xy([x + r, y])}h${n(w - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${n(h - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${r}h${n(2 * r - w)}a${r} ${r} 0 0 1 ${-r} ${-r}v${n(2 * r - h)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+const polar = (x, y, r, deg) => [x + r * Math.cos((deg * Math.PI) / 180), y - r * Math.sin((deg * Math.PI) / 180)];
+const arrow = ([x, y], [dx, dy], k) => line([x, y], [x - 3 * k * dx + k * dy, y - 3 * k * dy - k * dx], [x - 3 * k * dx - k * dy, y - 3 * k * dy + k * dx]) + "Z";
+const toward = ([x, y], [u, v]) => { const d = Math.hypot(u - x, v - y); return [(u - x) / d, (v - y) / d]; };
+const tick = (x, y, k) => line([x - k, y], [x - k * 0.3, y + k * 0.7], [x + k, y - k * 0.8]);
+const ball = (i, [x, y], r) => P("disc", circle(x, y, r)) + P("num", text(switzerBold, String(i + 1), r * 1.2, x, y + r * 0.43, { anchor: 0.5 }));
+const move = (x, y, svg) => `<g transform="translate(${n(x)} ${n(y)})">${svg}</g>`;
+
+// ---- one sample part in millimetres, drawn to scale: a flange with six bolt holes. The list repeats what the drawing says.
+const mm = { rim: 120, pitch: 86, hole: 12, hub: 50, bore: 38, plate: 16, long: 60 };
+const dims = [[`6× Ø${mm.hole}`, "±0.2"], [`Ø${mm.pitch}`, "±0.3"], [`Ø${mm.rim}`, "±0.3"], [`${mm.plate}`, "±0.2"], [`${mm.long}`, "±0.3"], [`Ø${mm.bore}`, "H7"]];
+const face = (x, y, s) => {
+  const over = (mm.rim / 2) * s + 5 * s;
+  return P("chain", circle(x, y, (mm.pitch / 2) * s) + line([x - over, y], [x + over, y]) + line([x, y - over], [x, y + over])) +
+    P("edge", [mm.rim, mm.hub, mm.bore].map((d) => circle(x, y, (d / 2) * s)).join("") + [0, 60, 120, 180, 240, 300].map((a) => circle(...polar(x, y, (mm.pitch / 2) * s, a), (mm.hole / 2) * s)).join(""));
+};
+
+// the drawing sheet, and the spot next to each dimension where its balloon goes
+function drawing({ w, h, s, t, r, full, fx, fy, sx, block }) {
+  const [R, H, B, p, l] = [mm.rim / 2, mm.hub / 2, mm.bore / 2, mm.plate, mm.long].map((v) => v * s), k = t / 7, rise = t * 0.36;
+  const says = dims.map((d) => (full ? d.join(" ") : d[0])), wide = says.map((v) => width(switzer, v, t));
+  const half = (m) => line([sx, fy + m * R], [sx + p, fy + m * R], [sx + p, fy + m * H], [sx + l, fy + m * H], [sx + l, fy + m * B], [sx, fy + m * B]) + "Z";
+  const spots = [], left = 26;
+  let words = "", thin = "", tips = "";
+  const say = (i, x, y, anchor, spot) => { words += text(switzer, says[i], t, x, y, { anchor }); spots[i] = spot; };
+  const point = (from, to) => { thin += line(from, to); tips += arrow(to, toward(from, to), k); };
+  // 1 bolt holes and 2 the circle they sit on: a pointer from the words to the shape
+  const top = left + t, hole = polar(fx, fy, (mm.pitch / 2) * s, 120), from0 = [left + wide[0] * 0.4, top + t * 0.42], d0 = toward(hole, from0);
+  say(0, left, top, 0, [left + wide[0] + r + 9, top - rise]);
+  point(from0, [hole[0] + d0[0] * (mm.hole / 2) * s, hole[1] + d0[1] * (mm.hole / 2) * s]);
+  const low = fy + R + t * 1.75;
+  say(1, left, low, 0, [left + wide[1] + r + 9, low - rise]);
+  point([left + wide[1] * 0.62, low - t * 0.95], polar(fx, fy, (mm.pitch / 2) * s, 214));
+  // 3 the rim, between the two views
+  const x3 = (fx + R + sx) / 2 + 2;
+  say(2, x3, fy + rise, 0.5, [x3, fy - t * 0.8 - r]);
+  for (const m of [-1, 1]) { thin += line([sx - 6, fy + m * R], [x3 - 7, fy + m * R]); point([x3, fy + m * t * 0.8], [x3, fy + m * R]); }
+  // 4 the plate, above
+  const y4 = fy - R - t * 1.35;
+  say(3, sx + p + t * 1.35, y4 + rise, 0, [sx + p + t * 1.35 + wide[3] + r + 9, y4]);
+  for (const [x, m] of [[sx, 1], [sx + p, -1]]) { thin += line([x, fy - R - 6], [x, y4 - 7]); point([x - m * t * 1.15, y4], [x, y4]); }
+  // 5 the full length, below
+  const y5 = fy + R + t * 1.5;
+  say(4, sx + l / 2 + p / 2, y5 - t * 0.32, 0.5, [sx + l + r + 11, y5]);
+  thin += line([sx, fy + R + 6], [sx, y5 + 7]) + line([sx + l, fy + H + 6], [sx + l, y5 + 7]);
+  point([sx + l / 2, y5], [sx, y5]); point([sx + l / 2, y5], [sx + l, y5]);
+  // 6 the bore, at the end
+  const x6 = sx + l + 10 + wide[5] / 2;
+  say(5, x6, fy + rise, 0.5, [x6, fy - B - r - 9]);
+  for (const m of [-1, 1]) { thin += line([sx + l + 6, fy + m * B], [x6 + 7, fy + m * B]); point([x6, fy + m * t * 0.72], [x6, fy + m * B]); }
+  const [bw, bh] = block, bx = w - 11 - bw, by = h - 11 - bh, small = bh * 0.36;
+  return { spots, svg: P("sheet", rect(0, 0, w, h, 3)) + P("frame", rect(11, 11, w - 22, h - 22)) +
+    face(fx, fy, s) + P("cut", half(-1) + half(1)) + P("edge", line([sx, fy - B], [sx, fy + B]) + line([sx + l, fy - B], [sx + l, fy + B])) + P("chain", line([sx - 10, fy], [sx + l + 5, fy])) +
+    P("thin", thin) + P("fill", tips + words) +
+    P("frame", rect(bx, by, bw, bh) + line([bx, by + bh / 2], [bx + bw, by + bh / 2])) + P("fill", text(switzerBold, "Auto-Ballooning", small, bx + 12, by + bh * 0.25 + small * 0.36) + text(switzer, "Sample flange", small, bx + 12, by + bh * 0.75 + small * 0.36)) };
 }
 
-const path_ = (cls, d) => `<path class="${cls}" d="${d}"/>`;
-const ring = (count, r, turn = 0) => Array.from({ length: count }, (_, i) => { const t = ((i + turn) / count) * 2 * Math.PI; return [r * Math.cos(t), r * Math.sin(t)]; });
+// the inspection list: an empty form that the balloons fill, then a person ticks and signs
+const signature = "M0 -6C14 -40 34 -52 37 -36C40 -20 12 4 6 -4C0 -14 34 -30 50 -25C62 -21 47 -5 57 -5C66 -5 68 -22 77 -22C86 -22 74 -4 84 -4C96 -4 104 -42 114 -42C122 -42 104 -3 117 -4C129 -5 134 -20 143 -19C151 -18 142 -5 153 -5C166 -5 182 -15 204 -20";
+function list({ w, h, t, r, full, cols, y0, row, title, foot }, when) {
+  const each = 6 / cols, cw = (w - 44) / cols, spots = [];
+  let form = P("fill", text(switzerBold, "Inspection list", title, 26, title * 0.36 + y0 / 2 + 2)), said = "", ticks = "";
+  for (let j = y0 ? 0 : 1; j <= each; j++) form += P("rule", line([22, y0 + j * row], [w - 22, y0 + j * row]));
+  if (cols > 1) form += P("rule", line([w / 2, y0], [w / 2, y0 + each * row]));
+  dims.forEach((d, i) => {
+    const x = 22 + Math.floor(i / each) * cw + (i >= each ? 14 : 0), y = y0 + ((i % each) + 0.5) * row, end = 22 + (Math.floor(i / each) + 1) * cw - (cols > 1 && i < each ? 36 : 20);
+    spots.push([x + r + 2, y]);
+    said += P("said", text(switzer, full ? d.join(" ") : d[0], t, x + 2 * r + 16, y + t * 0.36), ` style="${when[i]}"`);
+    ticks += P("pen tick", tick(end, y, t * 0.42), ` pathLength="1" style="--i:${i}"`);
+  });
+  const by = h - 28, lx = 26 + width(switzer, "Approved by", foot) + 14, k = Math.min(1.15, (w - 40 - lx) / 215);
+  form += P("quiet", text(switzer, "Approved by", foot, 26, by)) + P("rule", line([lx, by + 5], [w - 22, by + 5]));
+  return { spots, svg: P("sheet", rect(0, 0, w, h, 3)) + form + said + ticks + `<path class="pen sign" pathLength="1" transform="translate(${n(lx + 14)} ${n(by + 1)}) scale(${n(k * 10) / 10})" d="${signature}"/>` };
+}
 
-// ---- the five parts. Each returns its drawing, its outline (for the passing light) and its depth along the axis
-const parts = [
-  // 1 Auto-Ballooning: a drawing sheet with its own numbered balloons
-  (g, x) => {
-    const w = 122, h = 92, marks = [[-104, 66, -63, 38], [14, 72, -13, 44], [96, 58, 76, 34], [-102, -50, -72, -26]];
-    const cx = -42, cy = 6;
-    const outline = g.hull(x, 7, w, h, 5);
-    return { depth: 7, outline, svg:
-      path_("wall", outline) + path_("face", g.round(x, w, h, 5)) +
-      path_("fine", g.rect(x, -w + 9, -h + 9, 2 * w - 18, 2 * h - 18) + g.rect(x, 30, -h + 9, w - 39, 26) + g.line([x, 30, -h + 22], [x, w - 9, -h + 22]) + g.line([x, 72, -h + 9], [x, 72, -h + 35])) +
-      path_("chain", g.line([x, cx - 58, cy], [x, cx + 58, cy]) + g.line([x, cx, cy - 58], [x, cx, cy + 58]) + g.line([x, 54, cy], [x, 102, cy])) +
-      path_("edge", g.circle(x, cx, cy, 47) + g.circle(x, cx, cy, 17) + g.rect(x, 64, cy - 47, 24, 94)) +
-      path_("fine", g.circle(x, cx, cy, 40) + ring(6, 31, 0.5).map(([a, b]) => g.circle(x, cx + a, cy + b, 4.6)).join("") + g.line([x, 64, cy + 17], [x, 88, cy + 17]) + g.line([x, 64, cy - 17], [x, 88, cy - 17])) +
-      path_("lead", marks.map(([a, b, c, d]) => g.line([x, a, b], [x, c, d])).join("")) + path_("dot", marks.map(([a, b]) => g.circle(x, a, b, 9)).join("")) };
-  },
-  // 2 FastAPI Foundation: a base block with four swappable sockets
-  (g, x) => {
-    const w = 98, t = 46, outline = g.hull(x, t, w, w, 20), holes = [[66, 66], [-66, 66], [-66, -66], [66, -66]];
-    return { depth: t, outline, svg:
-      path_("wall", outline) + path_("face", g.round(x, w, w, 20)) + path_("fine", g.round(x, w - 8, w - 8, 14)) +
-      path_("pit", holes.map(([a, b]) => g.circle(x, a, b, 17)).join("")) + path_("fine", holes.map(([a, b]) => g.circle(x, a, b, 10)).join("")) +
-      path_("wall", g.rod(x - 16, 16, 55)) + path_("face", g.circle(x - 16, 0, 0, 55)) + path_("fine", g.circle(x - 16, 0, 0, 47) + ring(8, 38).map(([a, b]) => g.circle(x - 16, a, b, 3.4)).join("")) +
-      path_("pit", g.circle(x - 16, 0, 0, 27)) + path_("fine", g.circle(x - 16, 0, 0, 20)) };
-  },
-  // 3 Senderrr: one plate, 150 holes, one for each group it broadcasts to
-  (g, x) => {
-    const rows = [[12, 33], [18, 46], [24, 59], [28, 72], [32, 85], [36, 98]], holes = rows.flatMap(([c, r], i) => ring(c, r, i % 2 ? 0.5 : 0));
-    if (holes.length !== 150) throw new Error("the plate must show 150 groups, not " + holes.length);
-    const outline = g.rod(x, 13, 112);
-    return { depth: 13, outline, svg:
-      path_("wall", outline) + path_("face", g.circle(x, 0, 0, 112)) + path_("fine", g.circle(x, 0, 0, 106)) +
-      path_("hole", holes.map(([a, b]) => g.circle(x, a, b, 3.5)).join("")) + path_("edge", g.circle(x, 0, 0, 21)) + path_("pit", g.circle(x, 0, 0, 10)) };
-  },
-  // 4 tiffin: three stacked tins held by a strap that becomes the carry handle
-  (g, x) => {
-    const tall = 40, tins = [0, 1, 2].map((i) => x + 10 + i * tall), end = 10 + 3 * tall, outline = g.rod(x, end, 90);
-    const grip = "M" + [[x + 10, 91], [x - 34, 91], [x - 50, 78], [x - 50, 0], [x - 50, -78], [x - 34, -91], [x + 10, -91]].map(([d, a]) => g.P(d, a, 0)).map((v, i) => (i === 1 ? "L" : i === 2 ? "Q" + xy(g.P(x - 50, 91, 0)) + " " : i === 5 ? "Q" + xy(g.P(x - 50, -91, 0)) + " " : i ? "L" : "") + xy(v)).join("");
-    return { depth: end, outline, svg:
-      [...tins].reverse().map((d) => path_("wall", g.rod(d, tall, 83)) + path_("wall", g.rod(d, 9, 90))).join("") +
-      path_("strap", g.line([x - 2, 89, 9], [x + end - 4, 89, 9], [x + end - 4, 89, -9], [x - 2, 89, -9]) + "Z") +
-      path_("wall", g.rod(x, 10, 90)) + path_("face", g.circle(x, 0, 0, 90)) + path_("fine", g.circle(x, 0, 0, 80) + g.circle(x, 0, 0, 56)) +
-      path_("grip", grip) + path_("grip in", grip) };
-  },
-  // 5 NebulaDB: stacked platters with the index tree on the top one
-  (g, x) => {
-    const at = [0, 23, 46, 69], end = 83, outline = g.rod(x, end, 100);
-    const kids = ring(4, 38, 0.5), leaves = ring(16, 76, 0.5), up = (v) => [x, ...v];
-    return { depth: end, outline, svg:
-      [...at].reverse().map((d, i) => path_("wall", g.rod(x + d, 14, 100)) + (i < 3 ? path_("wall", g.rod(x + d - 9, 9, 88)) : "")).join("") +
-      path_("face", g.circle(x, 0, 0, 100)) + path_("fine", g.circle(x, 0, 0, 93) + kids.map((k) => g.line([x, 0, 0], up(k))).join("") + leaves.map((l, i) => g.line(up(kids[Math.floor(i / 4)]), up(l))).join("")) +
-      path_("node", leaves.map(([a, b]) => g.circle(x, a, b, 6)).join("") + kids.map(([a, b]) => g.circle(x, a, b, 9)).join("") + g.circle(x, 0, 0, 14)) };
-  },
-];
-const names = ["Auto-Ballooning", "FastAPI Foundation", "Senderrr", "tiffin", "NebulaDB"];
 const says = "I engineer AI systems that work in the real world.";
-const alt = `${says} Five projects drawn as one exploded assembly: ${names.map((v, i) => `${i + 1}, ${v}`).join("; ")}.`;
+const alt = `${says} The picture shows one at work. Auto-Ballooning finds six dimensions on an engineering drawing and numbers them, the same six numbers fill an inspection list, and a person ticks each one and signs the list.`;
+const css = (k) => `path{fill:none;stroke-linejoin:round;stroke-linecap:round}.sheet{fill:url(#sheen);stroke:${ink};stroke-opacity:.5;stroke-width:${1.3 * k}}.frame,.rule{stroke:${ink};stroke-opacity:.32;stroke-width:${1.2 * k}}.edge{stroke:${ink};stroke-width:${2.1 * k}}.cut{fill:url(#hatch);stroke:${ink};stroke-width:${2.1 * k}}.thin{stroke:${ink2};stroke-width:${1.2 * k};stroke-opacity:.8}.chain{stroke:${muted};stroke-width:${1.1 * k};stroke-dasharray:${12 * k} ${4 * k} ${3 * k} ${4 * k};stroke-linecap:butt}.fill,.said,.title{fill:${ink}}.quiet{fill:${muted}}.lead{stroke:${accent};stroke-width:${2 * k}}.disc,.on{fill:${accent}}.num{fill:${accentInk}}.pen{stroke:${ink};stroke-width:${2.7 * k}}`;
+const defs = `<defs><radialGradient id="warm" cx="0" cy="0" r="1" gradientTransform="scale(.75 .95)"><stop stop-color="${accent}" stop-opacity=".1"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient><radialGradient id="cool" cx=".62" cy=".5" r=".6"><stop stop-color="${lit}" stop-opacity=".62"/><stop offset="1" stop-color="${lit}" stop-opacity="0"/></radialGradient><linearGradient id="sheen" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="${lit}"/><stop offset="1" stop-color="${paper2}"/></linearGradient><linearGradient id="beam"><stop stop-color="${accent}" stop-opacity="0"/><stop offset="1" stop-color="${accent}" stop-opacity=".3"/></linearGradient><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" style="stroke:${muted};stroke-width:1.6;stroke-opacity:.7"/></pattern></defs>`;
 
-const ink_ = `path{fill:none;stroke-linejoin:round;stroke-linecap:round}.wall{fill:url(#side);stroke:${ink};stroke-width:1.9}.face{fill:url(#sheen);stroke:${ink};stroke-width:1.9}.edge{stroke:${ink};stroke-width:1.6}.fine{stroke:${ink};stroke-width:1.1;opacity:.55}.chain{stroke:${muted};stroke-width:1;stroke-dasharray:9 3 2 3}.pit{fill:${paper};stroke:${ink};stroke-width:1.5}.hole{fill:${paper};stroke:${ink2};stroke-width:1}.strap{fill:${lit};stroke:${ink};stroke-width:1.6}.grip{stroke:${ink};stroke-width:11;stroke-linecap:butt}.in{stroke:${lit};stroke-width:7.5}.node{fill:${paper};stroke:${ink};stroke-width:1.4}.lead{stroke:${accent};stroke-width:1.4}.dot{fill:${accent}}.axis{stroke:${muted};stroke-width:1.5;stroke-dasharray:20 6 4 6;stroke-linecap:butt}.run{stroke:${accent};stroke-width:2.4;stroke-dasharray:none;opacity:0}.glow{stroke:${accent};stroke-width:3;opacity:0}.leader{stroke:${accent};stroke-width:1.8;stroke-dasharray:1}.tip,.ball{fill:${accent}}.num{fill:${accentInk}}.name{fill:${ink}}.title{fill:${ink}}`;
-const defs = `<defs><radialGradient id="warm" cx="0" cy="0" r="1" gradientTransform="scale(.75 .95)"><stop stop-color="${accent}" stop-opacity=".1"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient><radialGradient id="cool" cx=".62" cy=".5" r=".6"><stop stop-color="${lit}" stop-opacity=".62"/><stop offset="1" stop-color="${lit}" stop-opacity="0"/></radialGradient><linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${lit}"/><stop offset=".55" stop-color="${paper2}"/><stop offset="1" stop-color="${paper}"/></linearGradient><linearGradient id="sheen" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="${lit}"/><stop offset="1" stop-color="${paper2}"/></linearGradient></defs>`;
-
-function banner({ W, H, cam, at, gather, head, callout }) {
-  const g = board(cam), drawn = at.map((x, i) => parts[i](g, x));
-  const total = drawn.reduce((s, d) => s + d.depth + 14, 0);
-  let x0 = gather - total / 2;
-  const home = drawn.map((d) => { const v = x0; x0 += d.depth + 14; return v; });
-  const move = (i) => { const d = home[i] - at[i]; return `--x:${n(d * cam.U[0])}px;--y:${n(d * cam.U[1])}px`; };
-  const spans = at.map((x, i) => [i ? at[i - 1] + drawn[i - 1].depth : x, x - (i === 1 ? 16 : i === 3 ? 50 : 0)]);
-  spans.push([at[4] + drawn[4].depth, at[4] + drawn[4].depth + 70]);
-  const axis = (i) => `<path class="axis" d="${g.line([spans[i][0], 0, 0], [spans[i][1], 0, 0])}"/><path class="axis run" style="--i:${i}" d="${g.line([spans[i][0], 0, 0], [spans[i][1], 0, 0])}"/>`;
-  let body = axis(5);
-  for (let i = 4; i >= 0; i--) body += `<g class="part" style="${move(i)}">${drawn[i].svg}<path class="glow" style="--i:${i}" d="${drawn[i].outline}"/></g>` + (i ? axis(i) : "");
-  const calls = at.map((x, i) => {
-    const c = callout(i, g, x);
-    return `<path class="leader" pathLength="1" style="--i:${i}" d="M${xy(c.from)}L${xy(c.to)}"/><circle class="tip" style="--i:${i}" cx="${n(c.to[0])}" cy="${n(c.to[1])}" r="${c.r * 0.2}"/>` +
-      `<g class="call" style="--i:${i}"><circle class="ball" cx="${n(c.at[0])}" cy="${n(c.at[1])}" r="${c.r}"/><path class="num" d="${text(switzerBold, String(i + 1), c.r * 1.12, c.at[0], c.at[1] + c.r * 0.4, { anchor: 0.5 })}"/></g>` +
-      `<path class="name" style="--i:${i}" d="${text(switzer, names[i], c.size, c.label[0], c.label[1], { anchor: c.anchor })}"/>`;
-  }).join("");
+function banner({ W, H, k, head, notes, sheet, form }) {
+  const d = drawing(sheet);
+  const when = d.spots.reduce((l, [x], i) => [...l, Math.max(0.25 + (1.9 * x) / sheet.w, i ? l[i - 1] + 0.19 : 0)], []).map((v) => `--d:${v.toFixed(2)}s`);
+  const f = list(form, when), at = ([x, y], o) => [x + o.x, y + o.y];
+  const marks = d.spots.map((v, i) => `<g class="mark" style="${when[i]}">${ball(i, at(v, sheet), sheet.r)}</g>`).join("");
+  // each number travels from the drawing to its own row, so you can see where the row came from
+  const twins = f.spots.map((v, i) => { const to = at(v, form), from = at(d.spots[i], sheet); return `<g class="twin" style="${when[i]};--x:${n(from[0] - to[0])}px;--y:${n(from[1] - to[1])}px">${ball(i, to, form.r)}</g>`; }).join("");
   const title = head.lines.map((l, i) => text(gambetta, l, head.size, head.x, head.y + i * head.size * 1.09, { track: -0.025 })).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t"><title id="t">${alt}</title>
-${defs}
-<style>${ink_}
-@media (prefers-reduced-motion:no-preference){.part{animation:apart 1.5s cubic-bezier(.16,1,.3,1) .15s backwards}.axis{animation:show .5s ease-out 1s backwards}.leader{animation:draw .45s ease-out calc(1.15s + var(--i)*.12s) backwards}.tip{animation:show .2s ease-out calc(1.5s + var(--i)*.12s) backwards}.call{transform-box:fill-box;transform-origin:center;animation:pop .4s cubic-bezier(.16,1,.3,1) calc(1.1s + var(--i)*.12s) backwards}.name{animation:show .4s ease-out calc(1.25s + var(--i)*.12s) backwards}.run{animation:pulse .7s ease-in-out calc(2.4s + var(--i)*.36s)}.glow{animation:pulse .8s ease-in-out calc(2.55s + var(--i)*.36s)}}
-@keyframes apart{from{transform:translate(var(--x),var(--y))}}@keyframes show{from{opacity:0}}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes pop{from{opacity:0;transform:scale(.5)}}@keyframes pulse{50%{opacity:1}}</style>
+${defs}<clipPath id="page"><rect x="${sheet.x}" y="${sheet.y}" width="${sheet.w}" height="${sheet.h}"/></clipPath>
+<style>${css(k)}.scan{opacity:0}
+@media (prefers-reduced-motion:no-preference){.scan{animation:scan 1.9s linear .2s}.mark{transform-box:fill-box;transform-origin:center;animation:pop .35s cubic-bezier(.16,1,.3,1) var(--d) backwards}.twin{animation:fly .65s cubic-bezier(.3,.7,.2,1) calc(var(--d) + .12s) backwards}.said{animation:show .3s ease-out calc(var(--d) + .55s) backwards}.pen{stroke-dasharray:1}.tick{animation:draw .22s ease-out calc(3.25s + var(--i)*.1s) backwards}.sign{animation:draw .8s ease-in-out 4s backwards}}
+@keyframes scan{0%{transform:translateX(0);opacity:0}6%,94%{opacity:1}to{transform:translateX(${sheet.w}px);opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.4)}}@keyframes fly{from{opacity:0;transform:translate(var(--x),var(--y))}15%{opacity:1}}@keyframes show{from{opacity:0}}@keyframes draw{from{stroke-dashoffset:1;opacity:0}2%{opacity:1}to{stroke-dashoffset:0}}</style>
 <rect width="${W}" height="${H}" rx="18" fill="${paper}"/><rect width="${W}" height="${H}" rx="18" fill="url(#cool)"/><rect width="${W}" height="${H}" rx="18" fill="url(#warm)"/><rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="17.25" fill="none" stroke="${ink}" stroke-opacity=".14" stroke-width="1.5"/>
-<path class="title" d="${title}"/>${body}${calls}</svg>\n`;
+${P("title", title)}${notes.map((v) => P("fill", text(switzerBold, v.says, v.size, v.x, v.y))).join("")}${move(sheet.x, sheet.y, d.svg)}${move(form.x, form.y, f.svg)}
+<g clip-path="url(#page)"><g class="scan"><rect x="${sheet.x - 130}" y="${sheet.y}" width="130" height="${sheet.h}" fill="url(#beam)"/><rect x="${sheet.x - 3}" y="${sheet.y}" width="3" height="${sheet.h}" fill="${accent}"/></g></g>${marks}${twins}</svg>\n`;
 }
-
-const rad = Math.PI / 180;
-// wide: the axis climbs to the right, balloons stand in a row along the bottom
-const camera = (turn, rise, k, O) => ({ U: [k * Math.sin(turn), -k * Math.sin(rise) * Math.cos(turn)], A: [k * Math.cos(turn), k * Math.sin(rise) * Math.sin(turn)], B: [0, -k * Math.cos(rise)], O });
+const [ai, person] = ["AI finds the dimensions and numbers them", "A person checks the list and signs it"];
 const wide = {
-  W: 1280, H: 660, at: [0, 345, 690, 1012, 1350], gather: 930,
-  cam: camera(48 * rad, 20.5 * rad, 0.94, [160, 444]),
-  head: { lines: ["I engineer AI", "systems that work", "in the real world."], size: 60, x: 56, y: 92 },
-  callout: (i, g, x) => { const to = g.P(x, 0, [-80, -84, -101, -68, -86][i]); return { r: 21, size: 24, at: [to[0], 580], from: [to[0], 559], to, label: [to[0], 629], anchor: 0.5 }; },
+  W: 1280, H: 696, k: 1, head: { lines: [says], size: 53, x: 54, y: 90 },
+  notes: [{ says: ai, size: 24, x: 56, y: 146 }, { says: person, size: 24, x: 796, y: 146 }],
+  sheet: { x: 56, y: 168, w: 700, h: 472, s: 2.1, t: 24, r: 16, full: true, fx: 176, fy: 212, sx: 456, block: [234, 56] },
+  form: { x: 796, y: 168, w: 428, h: 472, t: 24, r: 15, full: true, cols: 1, y0: 66, row: 50, title: 25, foot: 21 },
 };
-// phone: the same parts stacked upright, balloons in a column beside them
-const upright = (spin, look, O) => ({ U: [0, Math.cos(look)], A: [Math.cos(spin), -Math.sin(spin) * Math.sin(look)], B: [-Math.sin(spin), -Math.cos(spin) * Math.sin(look)], O });
 const phone = {
-  W: 720, H: 1160, at: [0, 152, 324, 502, 738], gather: 400,
-  cam: upright(-28 * rad, 30 * rad, [186, 372]),
-  head: { lines: ["I engineer AI", "systems that work", "in the real world."], size: 72, x: 44, y: 98 },
-  callout: (i, g, x) => { const to = [[0, 112, 12], [23, 97, 30], [0, 88, 56], [70, 89, 0], [41, 88, 47]][i], tip = g.P(x + to[0], to[1], to[2]); return { r: 26, size: 30, at: [374, tip[1]], from: [348, tip[1]], to: tip, label: [413, tip[1] + 10], anchor: 0 }; },
+  W: 720, H: 1240, k: 1.45, head: { lines: ["I engineer AI", "systems that work", "in the real world."], size: 70, x: 40, y: 92 },
+  notes: [{ says: ai, size: 30, x: 40, y: 312 }, { says: person, size: 30, x: 40, y: 902 }],
+  sheet: { x: 40, y: 334, w: 640, h: 512, s: 1.9, t: 32, r: 21, full: false, fx: 152, fy: 226, sx: 388, block: [262, 70] },
+  form: { x: 40, y: 924, w: 640, h: 276, t: 32, r: 20, full: false, cols: 2, y0: 0, row: 62, title: 0, foot: 28 },
 };
-// one part on its own, for the parts list
-function single(i) {
-  const W = 360, H = 260, cam = camera(48 * rad, 22 * rad, [0.92, 0.9, 0.98, 0.94, 0.94][i], [0, 0]), probe = board(cam), d = parts[i](probe, 0).depth, mid = probe.P(d / 2 - [0, 8, 0, 20, 0][i], 0, 0);
-  const g = board({ ...cam, O: [W / 2 + 18 - mid[0], H / 2 - mid[1]] }), tip = g.P(0, [-106, -88, -96, -72, -84][i], [6, -20, 0, 0, 0][i]);
-  // 14 clear units below the tile keep the project name off it when the picture sits above the text on phones
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H + 14}" width="${W}" height="${H + 14}">${defs}<style>${ink_}</style><rect width="${W}" height="${H}" rx="16" fill="${paper}"/><rect width="${W}" height="${H}" rx="16" fill="url(#cool)"/>` +
-    parts[i](g, 0).svg + `<path class="leader" d="M58 46L${xy(tip)}"/><circle class="tip" cx="${n(tip[0])}" cy="${n(tip[1])}" r="5"/><circle class="ball" cx="46" cy="46" r="26"/><path class="num" d="${text(switzerBold, String(i + 1), 30, 46, 56.5, { anchor: 0.5 })}"/></svg>\n`;
-}
+
+// ---- one small picture per project: what goes in, what comes out
+const tiles = {
+  "auto-ballooning": () => {
+    const [x, y, s] = [206, 130, 1.6], hole = polar(x, y, (mm.pitch / 2) * s, 120), marks = [[[58, 52], hole], [[58, 206], polar(x, y, (mm.bore / 2) * s, 205)], [[324, 60], polar(x, y, (mm.rim / 2) * s, 32)]];
+    return face(x, y, s) + marks.map(([a, b], i) => P("lead", line(a, b)) + P("disc", circle(...b, 5)) + ball(i, a, 25)).join("");
+  },
+  "fastapi-foundation": () => [["MongoDB", "PostgreSQL", 1], ["Redis", "Memory", 0], ["Disk", "S3", 1]].map(([a, b, on], i) => {
+    const y = 66 + i * 64, t = 23;
+    return P(on ? "quiet" : "fill", text(switzerBold, a, t, 127, y + t * 0.36, { anchor: 1 })) + P(on ? "fill" : "quiet", text(switzerBold, b, t, 211, y + t * 0.36)) + P("edge", rect(139, y - 17, 60, 34, 17)) + P("disc", circle(on ? 182 : 156, y, 11));
+  }).join(""),
+  senderrr: () => {
+    const rows = Array.from({ length: 15 }, (_, i) => 25 + i * 15), groups = rows.flatMap((y) => Array.from({ length: 10 }, (_, i) => [196 + i * 15, y]));
+    if (groups.length !== 150) throw new Error("the picture must show 150 groups, not " + groups.length);
+    return P("thin", rows.map((y) => line([128, 124], [188, y])).join("")) + P("on", groups.map(([x, y]) => circle(x, y, 4.2)).join("")) +
+      P("edge sheet2", `M40 86H112a14 14 0 0 1 14 14V148a14 14 0 0 1 -14 14H62L38 182V162a14 14 0 0 1 -12 -14V100a14 14 0 0 1 14 -14Z`) + P("edge", line([46, 112], [106, 112]) + line([46, 134], [86, 134]));
+  },
+  tiffin: () => {
+    const [x, y, u] = [102, 72, 12], on = ["1110111", "1010101", "1110111", "0001000", "1110110", "1010011", "1110101"];
+    const code = on.flatMap((row, j) => [...row].map((v, i) => (v === "1" ? rect(x + i * u, y + j * u, u - 1.5, u - 1.5) : ""))).join("");
+    const corner = (cx, cy, a, b) => line([cx, cy + b * 20], [cx, cy], [cx + a * 20, cy]), arc = (r) => `M${xy(polar(276, 92, r, 135))}A${r} ${r} 0 0 1 ${xy(polar(276, 92, r, 45))}`;
+    return P("edge sheet2", rect(74, 18, 140, 224, 20)) + P("edge", line([128, 34], [160, 34])) + P("fill", code) + P("lead", corner(90, 60, 1, 1) + corner(198, 60, -1, 1) + corner(90, 168, 1, -1) + corner(198, 168, -1, -1)) +
+      P("disc", circle(214, 196, 32)) + P("done", tick(214, 197, 14)) + P("edge", arc(18) + arc(34) + arc(50)) + P("fill", circle(276, 90, 4.5)) + P("cross", line([244, 36], [310, 100])) + P("edge", line([244, 36], [310, 100]));
+  },
+  nebuladb: () => {
+    const name = (v, x) => P("quiet", text(switzerBold, v, 22, x, 212, { anchor: 0.5 })), go = (x) => P("lead", line([x, 116], [x + 24, 116])) + P("on", arrow([x + 27, 116], [1, 0], 4.5));
+    const curl = (x, m) => `M${x + m * 9} 90q${-m * 9} 0 ${-m * 9} 10v8q0 8 ${-m * 7} 8q${m * 7} 0 ${m * 7} 8v8q0 10 ${m * 9} 10`;
+    return move(6, 4, P("edge sheet2", "M28 64H78L100 86V168H28Z") + P("edge", "M78 64V86H100" + curl(54, 1) + curl(74, -1)) + name("document", 64) + go(110) +
+      P("edge", Array.from({ length: 5 }, (_, i) => rect(148, 65 + i * 21, 66, 14, 3)).join("")) + P("on", rect(148, 149, 66, 14, 3)) + name("log", 181) + go(222) +
+      P("edge sheet2", Array.from({ length: 9 }, (_, i) => rect(260 + (i % 3) * 27, 76 + Math.floor(i / 3) * 27, 24, 24, 3)).join("")) + name("blocks", 299));
+  },
+};
+// 14 clear units below the picture keep the project name off it when it sits above the text on phones
+const tile = (svg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 274" width="360" height="274">${defs}<style>${css(1.45)}.sheet2{fill:url(#sheen)}.done{stroke:${accentInk};stroke-width:6}.cross{stroke:${paper};stroke-width:12}</style><rect width="360" height="260" rx="16" fill="${paper}"/><rect width="360" height="260" rx="16" fill="url(#cool)"/>${svg}</svg>\n`;
+
 // link buttons in the site's pill shape; each carries its own fill, so both GitHub themes work
 function button(label, primary) {
   const size = 17, H = 46, W = Math.round(width(switzerBold, label, size) + 48);
@@ -196,8 +196,7 @@ function button(label, primary) {
 
 fs.mkdirSync(out, { recursive: true });
 const files = {
-  "hero.svg": banner(wide), "hero-phone.svg": banner(phone),
-  ...Object.fromEntries(parts.map((_, i) => [`part-${i + 1}.svg`, single(i)])),
+  "banner.svg": banner(wide), "banner-phone.svg": banner(phone), ...Object.fromEntries(Object.entries(tiles).map(([name, draw]) => [`${name}.svg`, tile(draw())])),
   "see-my-work.svg": button("See my work", true), "read-resume.svg": button("Read résumé"), "book-a-call.svg": button("Book a call"),
 };
-for (const [name, svg] of Object.entries(files)) { fs.writeFileSync(path.join(out, name), svg); console.log(name.padEnd(18), (svg.length / 1024).toFixed(1) + " KB"); }
+for (const [name, svg] of Object.entries(files)) { fs.writeFileSync(path.join(out, name), svg); console.log(name.padEnd(24), (svg.length / 1024).toFixed(1) + " KB"); }
