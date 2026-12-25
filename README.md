@@ -2,9 +2,11 @@
 
 # Aadesh Gurav
 
+**AI Engineer · Applied AI Engineer · Forward Deployed Engineer (FDE)**
+
 I'm an Applied AI Engineer from Ratnagiri, India. I build LLM, multimodal, and RAG workflows on nearly five years of Python and distributed backend experience.
 
-**Open to full-time roles: remote worldwide, hybrid, or on-site.**
+**Open to full-time roles (remote worldwide, hybrid, or on-site) and to freelance work on one stubborn problem.**
 
 <a href="https://aadeshgurav.online/#work"><img src="art/see-my-work.svg" height="46" alt="See my work"></a>&nbsp;&nbsp;<a href="https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf"><img src="art/read-resume.svg" height="46" alt="Read résumé"></a>&nbsp;&nbsp;<a href="https://calendly.com/guravaadesh99/30min"><img src="art/book-a-call.svg" height="46" alt="Book a call"></a>
 
@@ -23,9 +25,9 @@ The backend I start every service from, with passkeys, role-based access, and ba
 </p>
 
 <p>
-<a href="https://aadeshgurav.online/projects/whatsapp-broadcast-automation/"><picture><source media="(max-width: 600px)" srcset="art/senderrr.svg" width="100%"><img src="art/senderrr.svg" align="left" width="190" alt="Senderrr: one message going out to 150 groups"></picture></a>
+<a href="https://aadeshgurav.online/projects/whatsapp-broadcast-automation/"><picture><source media="(max-width: 600px)" srcset="art/senderrr.svg" width="100%"><img src="art/senderrr.svg" align="left" width="190" alt="Senderrr: one message going out to many groups"></picture></a>
 <b><a href="https://aadeshgurav.online/projects/whatsapp-broadcast-automation/">Senderrr</a></b><br>
-WhatsApp broadcasting for a client that publishes news and ads to 150 groups. It cut the operators from 6 to 1, with zero account suspensions.<br clear="left">
+WhatsApp broadcasting for a client that publishes news and ads to 175–200 groups. It cut the operators from 6 to 1, with zero account suspensions.<br clear="left">
 </p>
 
 <p>
@@ -51,4 +53,4 @@ An experimental document database in Rust, started to learn what happens under t
 
 ## Find me
 
-[Portfolio](https://aadeshgurav.online), [LinkedIn](https://www.linkedin.com/in/aadesh-gurav/), [Instagram](https://www.instagram.com/aadeshgurav99/), [LeetCode](https://leetcode.com/u/guravaadesh99/), and [Himalayas](https://himalayas.app/@aadeshgurav). Also searched as Adesh Gurav.
+[Portfolio](https://aadeshgurav.online), [LinkedIn](https://www.linkedin.com/in/aadesh-gurav/), [Instagram](https://www.instagram.com/aadeshgurav99/), [LeetCode](https://leetcode.com/u/guravaadesh99/), [Himalayas](https://himalayas.app/@aadeshgurav), and [XING](https://www.xing.com/profile/Aadesh_Gurav). Also searched as Adesh Gurav.
