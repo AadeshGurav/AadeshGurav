@@ -1,5 +1,3 @@
-<a href="https://aadeshgurav.online"><picture><source media="(max-width: 600px)" srcset="art/banner-phone.svg"><img src="art/banner.svg" width="100%" alt="I engineer AI systems that work in the real world. The picture shows one at work. Auto-Ballooning finds six dimensions on an engineering drawing and numbers them, the same six numbers fill an inspection list, and a person ticks each one and signs the list."></picture></a>
-
 # Aadesh Gurav
 
 **AI Engineer · Applied AI Engineer · Forward Deployed Engineer (FDE)**
@@ -11,12 +9,6 @@ I'm an Applied AI Engineer from Ratnagiri, India. I build LLM, multimodal, and R
 <a href="https://aadeshgurav.online/#work"><img src="art/see-my-work.svg" height="46" alt="See my work"></a>&nbsp;&nbsp;<a href="https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf"><img src="art/read-resume.svg" height="46" alt="Read résumé"></a>&nbsp;&nbsp;<a href="https://calendly.com/guravaadesh99/30min"><img src="art/book-a-call.svg" height="46" alt="Book a call"></a>
 
 ## Selected work
-
-<p>
-<a href="https://aadeshgurav.online/projects/auto-ballooning/"><picture><source media="(max-width: 600px)" srcset="art/auto-ballooning.svg" width="100%"><img src="art/auto-ballooning.svg" align="left" width="190" alt="Auto-Ballooning: a flange drawing with numbered balloons"></picture></a>
-<b><a href="https://aadeshgurav.online/projects/auto-ballooning/">Auto-Ballooning</a></b><br>
-The system in the picture above: vision models find the dimensions on an engineering drawing and number them for inspection, and a person approves the result. An early test on 4 customer drawings measured 0.96 precision and 0.88 recall.<br clear="left">
-</p>
 
 <p>
 <a href="https://github.com/AadeshGurav/Fast-API-Boiler-Plate"><picture><source media="(max-width: 600px)" srcset="art/fastapi-foundation.svg" width="100%"><img src="art/fastapi-foundation.svg" align="left" width="190" alt="FastAPI Foundation: switches for MongoDB or PostgreSQL, Redis or memory, disk or S3"></picture></a>
